@@ -52,3 +52,8 @@ body {
   height: 720px;
   cursor: pointer;
 }
+
+/* Touch & mobile viewport responsiveness */
+#game-canvas {
+  touch-action: none;
+}
