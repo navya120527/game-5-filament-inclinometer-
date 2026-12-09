@@ -7,3 +7,9 @@ A futuristic vacuum-tube laboratory 2D physics & logic puzzle where players bala
 - Tungsten-glow inclinometer with plumb-bob torque and stability physics
 - Dual output chutes with supply balance constraints
 - Glass anode overheating hazards, Web Audio SFX, and automated test suite
+
+## Controls
+- A / D or Left / Right (or drag beam): Balance plumb-bob
+- W / S or Up / Down: Grade switchback slope
+- Tab / 1 / 2 (Level 2): Switch active cargo lane
+- Q / E: Route Left / Right chute | F: Cool anodes | P: Pause | R: Restart | M: Mute
