@@ -658,3 +658,36 @@
       const msg = gameState.tutorialMessages[gameState.tutorialIndex] || "";
       if (msg) {
         ctx.fillStyle = PALETTE.panelBg;
+        ctx.fillRect(20, CONFIG.LOGICAL_HEIGHT - 44, CONFIG.LOGICAL_WIDTH - 40, 30);
+        ctx.fillStyle = PALETTE.amber;
+        ctx.font = "13px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(msg, CONFIG.LOGICAL_WIDTH / 2, CONFIG.LOGICAL_HEIGHT - 29);
+      }
+    }
+
+    function drawPlatformsAndCargos() {
+      gameState.platforms.forEach(function (p) {
+        ctx.save();
+        ctx.translate(p.x + p.width / 2, p.y);
+        ctx.rotate((p.slope * Math.PI) / 180);
+        const safeGrade = Math.abs(p.slope) <= 12;
+        ctx.fillStyle = PALETTE.steelLight;
+        ctx.fillRect(-p.width / 2, 0, p.width, p.height);
+        ctx.strokeStyle = safeGrade ? PALETTE.green : PALETTE.danger;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-p.width / 2, 0, p.width, p.height);
+        ctx.restore();
+
+        ctx.fillStyle = safeGrade ? PALETTE.green : PALETTE.danger;
+        ctx.font = "bold 11px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(p.id + " GRADE: " + p.slope.toFixed(1) + "\u00B0", p.x + p.width / 2, p.y - 12);
+      });
+
+      gameState.cargos.forEach(function (c) {
+        ctx.save();
+        ctx.translate(c.x + c.width / 2, c.y + c.height / 2);
+        ctx.rotate((c.tilt * Math.PI) / 180);
+        ctx.fillStyle = c.tipped ? PALETTE.danger : PALETTE.amber;
+        ctx.fillRect(-c.width / 2, -c.height / 2, c.width, c.height);
