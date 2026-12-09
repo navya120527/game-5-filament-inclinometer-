@@ -625,3 +625,36 @@
         ctx.fillStyle = PALETTE.text;
         ctx.font = "bold 12px 'Segoe UI', sans-serif";
         ctx.textAlign = "center";
+        ctx.fillText(ch.label, ch.x + ch.width / 2, ch.y + 24);
+        ctx.fillStyle = val >= tgt ? PALETTE.green : PALETTE.amber;
+        ctx.fillText(val + " / " + tgt + " UNITS", ch.x + ch.width / 2, ch.y + 42);
+        const pct = Math.min(1, val / tgt);
+        ctx.fillStyle = "rgba(255,255,255,0.1)";
+        ctx.fillRect(ch.x + 10, ch.y + 54, ch.width - 20, 8);
+        ctx.fillStyle = val >= tgt ? PALETTE.green : PALETTE.cyan;
+        ctx.fillRect(ch.x + 10, ch.y + 54, (ch.width - 20) * pct, 8);
+      });
+
+      drawButton(gameState.uiButtons.routeLeft, gameState.activeChute === "left" ? "#1d5c6b" : "#2c3442");
+      if (gameState.currentLevel === 2) {
+        gameState.uiButtons.switchLane.label = "[TAB] LANE: " + (gameState.activeLane === 0 ? "L" : "R");
+        drawButton(gameState.uiButtons.switchLane, "#3b4252");
+      }
+      drawButton(gameState.uiButtons.routeRight, gameState.activeChute === "right" ? "#1d5c6b" : "#2c3442");
+      drawButton(gameState.uiButtons.coolAnodes, gameState.anodeTemp >= 85 ? "#8a2c2c" : "#244d5c");
+
+      // Glass Anode Thermal Bar
+      const ax = 1110, ay = 340, aw = 26, ah = 150;
+      const pct = Math.min(1, Math.max(0, gameState.anodeTemp / gameState.anodeCriticalTemp));
+      ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(ax, ay, aw, ah);
+      ctx.fillStyle = gameState.anodeTemp >= 85 ? PALETTE.danger : PALETTE.amber;
+      ctx.fillRect(ax + 3, ay + ah * (1 - pct), aw - 6, ah * pct);
+      ctx.strokeStyle = PALETTE.glassRim; ctx.lineWidth = 1.5; ctx.strokeRect(ax, ay, aw, ah);
+      ctx.fillStyle = gameState.anodeTemp >= 85 ? PALETTE.danger : PALETTE.textMuted;
+      ctx.font = "bold 10px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("ANODE", ax + aw / 2, ay - 10);
+
+      // Tutorial / Guidance Banner
+      const msg = gameState.tutorialMessages[gameState.tutorialIndex] || "";
+      if (msg) {
+        ctx.fillStyle = PALETTE.panelBg;
