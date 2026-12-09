@@ -328,3 +328,36 @@
         id: "C" + (gameState.leftThroughput + gameState.rightThroughput + 1),
         lane: targetLane,
         x: startX, y: startY, vx: 0, vy: 0, width: 28, height: 28, weight: 1.0 + targetLane * 0.1, tilt: 0, tipped: false, grounded: false
+      });
+    }
+
+    function updateAnodeThermal(dt) {
+      const heatRate = (gameState.currentLevel === 1 ? 2.8 : 5.2) + (100 - gameState.stability) * 0.14;
+      const coolRate = gameState.anodeCoolingActive ? 16 : 0;
+      gameState.anodeTemp = Math.max(25, gameState.anodeTemp + (heatRate - coolRate) * dt);
+      gameState.anodeCoolingActive = false;
+
+      if (gameState.anodeTemp >= 85) {
+        gameState.collisionFlash = Math.max(gameState.collisionFlash, 0.35 + 0.25 * Math.sin(gameState.elapsedTime * 8));
+      }
+      if (gameState.anodeTemp >= gameState.anodeCriticalTemp) {
+        gameState.collisionFlash = 1;
+        gameState.failureReason = "Glass anode shattered from critical overheating!";
+        gameState.gameStatus = GAME_STATUS.LOST;
+      }
+    }
+
+    function updateCargoPhysics(dt) {
+      const gravity = 380;
+      if (gameState.collisionFlash > 0) gameState.collisionFlash = Math.max(0, gameState.collisionFlash - dt * 2);
+
+      for (let i = gameState.cargos.length - 1; i >= 0; i--) {
+        const c = gameState.cargos[i];
+        const prevBottom = c.y + c.height;
+        c.vy += gravity * c.weight * dt;
+        c.grounded = false;
+
+        for (let pIdx = 0; pIdx < gameState.platforms.length; pIdx++) {
+          const p = gameState.platforms[pIdx];
+          if (p.lane !== c.lane) continue;
+          if (c.x + c.width > p.x && c.x < p.x + p.width) {
