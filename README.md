@@ -13,3 +13,9 @@ A futuristic vacuum-tube laboratory 2D physics & logic puzzle where players bala
 - W / S or Up / Down: Grade switchback slope
 - Tab / 1 / 2 (Level 2): Switch active cargo lane
 - Q / E: Route Left / Right chute | F: Cool anodes | P: Pause | R: Restart | M: Mute
+
+## Technologies Used
+- HTML5 & HTML5 Canvas 2D API
+- CSS3
+- Vanilla JavaScript
+- Web Audio API
