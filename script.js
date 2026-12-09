@@ -97,3 +97,36 @@
     }
   };
 
+  function initAmbientSparks() {
+    const sparks = [];
+    for (let i = 0; i < 36; i++) {
+      sparks.push({
+        x: 60 + Math.random() * (CONFIG.LOGICAL_WIDTH - 120),
+        y: 70 + Math.random() * (CONFIG.LOGICAL_HEIGHT - 140),
+        vy: -10 - Math.random() * 14,
+        vx: (Math.random() - 0.5) * 8,
+        r: 1 + Math.random() * 1.8,
+        alpha: 0.25 + Math.random() * 0.45
+      });
+    }
+    gameState.ambientSparks = sparks;
+  }
+
+  const AudioFX = (function () {
+    let ctx = null;
+    function tone(f1, f2, dur, type, vol) {
+      if (gameState.muted) return;
+      const AC = global.AudioContext || global.webkitAudioContext;
+      if (!AC) return;
+      if (!ctx) ctx = new AC();
+      if (ctx.state === "suspended") ctx.resume().catch(function () {});
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || "triangle"; o.frequency.setValueAtTime(f1, t);
+      if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol || 0.14, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    }
+    return {
+      click: function () { tone(520, 680, 0.06, "sine", 0.1); },
+      deliver: function () { tone(440, 880, 0.16, "triangle", 0.16); },
