@@ -757,3 +757,36 @@
         ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
       }
 
+      if (gameState.collisionFlash > 0) {
+        ctx.fillStyle = "rgba(248, 113, 113, " + gameState.collisionFlash * 0.25 + ")";
+        ctx.fillRect(0, 0, w, CONFIG.LOGICAL_HEIGHT);
+      }
+    }
+
+    function drawMenu() {
+      const cx = CONFIG.LOGICAL_WIDTH / 2;
+      ctx.fillStyle = PALETTE.amber; ctx.font = "bold 46px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(CONFIG.GAME_ID + ": " + CONFIG.GAME_TITLE, cx, 185);
+      ctx.fillStyle = PALETTE.textMuted; ctx.font = "18px 'Segoe UI', sans-serif";
+      ctx.fillText(CONFIG.SUBTITLE, cx, 236);
+      drawButton(gameState.uiButtons.startGame, "#5c3614");
+      drawButton(gameState.uiButtons.levelSelect, "#2c3442");
+      drawButton(gameState.uiButtons.instructions, "#2c3442");
+      ctx.fillStyle = PALETTE.textMuted;
+      ctx.font = "13px 'Segoe UI', sans-serif";
+      ctx.fillText(
+        "Controls: [A/D] Balance  |  [W/S] Grade  |  [Q/E] Chutes  |  [F] Cool Anode  |  [P] Pause  |  [R] Restart",
+        cx,
+        548
+      );
+    }
+
+    function drawLevelSelect() {
+      const cx = CONFIG.LOGICAL_WIDTH / 2;
+      ctx.fillStyle = PALETTE.amber; ctx.font = "bold 34px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center"; ctx.fillText("SELECT LABORATORY STAGE", cx, 195);
+      drawButton(gameState.uiButtons.lvl1Btn, "#5c3614");
+      drawButton(gameState.uiButtons.lvl2Btn, "#423226");
+      drawButton(gameState.uiButtons.backMenu);
+    }
