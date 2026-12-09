@@ -724,3 +724,36 @@
       ctx.fillStyle = PALETTE.amber; ctx.beginPath(); ctx.arc(bobX, 0, 13, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.strokeStyle = PALETTE.glassRim; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bobX, 13); ctx.lineTo(bobX, 46); ctx.stroke();
+      ctx.fillStyle = PALETTE.tungsten;
+      ctx.beginPath(); ctx.moveTo(bobX - 8, 46); ctx.lineTo(bobX + 8, 46); ctx.lineTo(bobX, 62); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = PALETTE.amber; ctx.beginPath(); ctx.arc(inc.cx, inc.cy, 10, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawHud() {
+      const w = CONFIG.LOGICAL_WIDTH;
+      ctx.fillStyle = PALETTE.panelBg; ctx.fillRect(20, 12, w - 40, 46);
+      ctx.strokeStyle = PALETTE.steelLight; ctx.lineWidth = 1.5; ctx.strokeRect(20, 12, w - 40, 46);
+      ctx.fillStyle = PALETTE.amber; ctx.font = "bold 15px 'Segoe UI', sans-serif";
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText("LEVEL " + gameState.currentLevel, 36, 35);
+      ctx.fillStyle = gameState.timer <= 15 ? PALETTE.danger : PALETTE.text;
+      ctx.fillText("TIMER: " + gameState.timer.toFixed(1) + "s", 145, 35);
+      ctx.fillStyle = PALETTE.cyan;
+      ctx.fillText("BALANCE: " + gameState.balanceAngle.toFixed(1) + "\u00B0", 290, 35);
+      ctx.fillStyle = PALETTE.green;
+      ctx.fillText("THROUGHPUT L/R: " + gameState.leftThroughput + " / " + gameState.rightThroughput, 465, 35);
+      ctx.fillStyle = gameState.anodeTemp >= 85 ? PALETTE.danger : PALETTE.amber;
+      ctx.fillText("ANODE TEMP: " + Math.round(gameState.anodeTemp) + "\u00B0C", 735, 35);
+      gameState.uiButtons.mute.label = gameState.muted ? "MUTED" : "SOUND";
+      drawButton(gameState.uiButtons.mute, gameState.muted ? "#4a3333" : "#244d5c");
+      drawButton(gameState.uiButtons.pause, "#3b4252");
+      drawButton(gameState.uiButtons.restart, "#6e2c2c");
+      for (let bp = 0; bp < gameState.burstParticles.length; bp++) {
+        const p = gameState.burstParticles[bp];
+        ctx.fillStyle = "rgba(74, 222, 128, " + Math.max(0, p.life * 1.5) + ")";
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+
