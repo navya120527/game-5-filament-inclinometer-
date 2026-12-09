@@ -493,3 +493,36 @@
               if (gameState.tutorialMessages.length > 1) {
                 gameState.tutorialTimer += dt;
                 if (gameState.tutorialTimer >= 5) {
+                  gameState.tutorialTimer = 0;
+                  gameState.tutorialIndex = (gameState.tutorialIndex + 1) % gameState.tutorialMessages.length;
+                }
+              }
+              if (gameState.leftThroughput >= gameState.leftTarget && gameState.rightThroughput >= gameState.rightTarget) {
+                if (gameState.currentLevel === 2 && gameState.stability < 50) {
+                  gameState.failureReason = "Chutes filled, but cargo stability dropped below 50%!";
+                  gameState.gameStatus = GAME_STATUS.LOST;
+                } else {
+                  gameState.score = Math.round(
+                    (gameState.leftThroughput + gameState.rightThroughput) * 200 +
+                    gameState.timer * 15 +
+                    gameState.stability * 5
+                  );
+                  gameState.gameStatus = GAME_STATUS.WON;
+                }
+              } else if (gameState.timer <= 0) {
+                gameState.failureReason = "Time expired before reaching dual chute throughput targets!";
+                gameState.gameStatus = GAME_STATUS.LOST;
+              }
+            }
+          }
+          break;
+        }
+        case GAME_STATUS.PAUSED: {
+          const hit = checkButtons([btns.resume, btns.pauseRestart, btns.pauseMenu]);
+          if (hit === btns.resume || keysJustPressed.has("KeyP") || keysJustPressed.has("Escape")) {
+            gameState.isPaused = false; gameState.gameStatus = GAME_STATUS.PLAYING;
+          } else if (hit === btns.pauseRestart || keysJustPressed.has("KeyR")) startLevel(gameState.currentLevel);
+          else if (hit === btns.pauseMenu) { gameState.isPaused = false; gameState.gameStatus = GAME_STATUS.MENU; }
+          break;
+        }
+        case GAME_STATUS.WON: {
