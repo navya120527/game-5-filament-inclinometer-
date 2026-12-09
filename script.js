@@ -856,3 +856,22 @@
 
     global.addEventListener("resize", handleResize);
     handleResize();
+    global.requestAnimationFrame(frameLoop);
+
+    return {
+      CONFIG: CONFIG, GAME_STATUS: GAME_STATUS, gameState: gameState,
+      startLevel: startLevel, update: update, render: render,
+      _testClick: function (x, y) { mouse.x = x; mouse.y = y; mouse.justPressed = true; }
+    };
+  }
+
+  function init() {
+    const canvas = document.getElementById("game-canvas");
+    const stageContainer = document.getElementById("stage-container");
+    if (!canvas || !stageContainer) throw new Error("Required canvas or stage container element not found.");
+    global.FilamentInclinometer = createRuntime(canvas, stageContainer);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})(window);
