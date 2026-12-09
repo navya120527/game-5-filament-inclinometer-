@@ -691,3 +691,36 @@
         ctx.rotate((c.tilt * Math.PI) / 180);
         ctx.fillStyle = c.tipped ? PALETTE.danger : PALETTE.amber;
         ctx.fillRect(-c.width / 2, -c.height / 2, c.width, c.height);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-c.width / 2, -c.height / 2, c.width, c.height);
+        ctx.restore();
+      });
+    }
+
+    function drawInclinometer() {
+      const inc = gameState.inclinometer;
+      const rad = (gameState.balanceAngle * Math.PI) / 180;
+      const isSafe = Math.abs(gameState.balanceAngle) <= inc.safeAngle;
+
+      ctx.fillStyle = PALETTE.steelDark; ctx.fillRect(inc.cx - 46, inc.cy + 14, 92, 56);
+      ctx.strokeStyle = PALETTE.steelLight; ctx.lineWidth = 2; ctx.strokeRect(inc.cx - 46, inc.cy + 14, 92, 56);
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 154, 46, 0.25)"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(inc.cx, inc.cy, 88, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      ctx.strokeStyle = isSafe ? "rgba(74, 222, 128, 0.55)" : "rgba(248, 113, 113, 0.65)";
+      ctx.beginPath(); ctx.arc(inc.cx, inc.cy, 88, Math.PI * 1.4, Math.PI * 1.6); ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(inc.cx, inc.cy); ctx.rotate(rad);
+      ctx.shadowColor = isSafe ? PALETTE.amber : PALETTE.danger; ctx.shadowBlur = 12;
+      ctx.fillStyle = PALETTE.steelLight; ctx.fillRect(-inc.beamHalfLen, -7, inc.beamHalfLen * 2, 14);
+      ctx.strokeStyle = isSafe ? PALETTE.amber : PALETTE.danger; ctx.lineWidth = 2;
+      ctx.strokeRect(-inc.beamHalfLen, -7, inc.beamHalfLen * 2, 14);
+
+      const bobX = gameState.plumbBobOffset * (inc.beamHalfLen - 18);
+      ctx.fillStyle = PALETTE.amber; ctx.beginPath(); ctx.arc(bobX, 0, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.strokeStyle = PALETTE.glassRim; ctx.lineWidth = 2;
