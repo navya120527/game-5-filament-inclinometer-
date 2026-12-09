@@ -559,3 +559,36 @@
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(btn.label, btn.x + btn.width / 2, btn.y + btn.height / 2);
     }
+
+    function drawVacuumTube(x, y, w, h, phaseOffset) {
+      const pulse = 0.72 + 0.28 * Math.sin(gameState.elapsedTime * 3.2 + phaseOffset);
+      ctx.fillStyle = PALETTE.glassTint; ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = PALETTE.glassRim; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = PALETTE.steelLight;
+      ctx.fillRect(x - 4, y - 8, w + 8, 12); ctx.fillRect(x - 4, y + h - 4, w + 8, 12);
+      ctx.save();
+      ctx.shadowColor = PALETTE.amber; ctx.shadowBlur = 16 * pulse;
+      ctx.strokeStyle = "rgba(255, 154, 46, " + (0.6 + 0.4 * pulse) + ")"; ctx.lineWidth = 3;
+      ctx.beginPath(); const cx = x + w / 2; ctx.moveTo(cx, y + h - 12);
+      for (let py = y + h - 22; py >= y + 20; py -= 14) ctx.lineTo(cx + (((py / 14) | 0) % 2 === 0 ? -1 : 1) * (w * 0.22), py);
+      ctx.lineTo(cx, y + 12); ctx.stroke(); ctx.restore();
+    }
+
+    function drawLabEnvironment() {
+      const w = CONFIG.LOGICAL_WIDTH, h = CONFIG.LOGICAL_HEIGHT;
+      if (!drawLabEnvironment.cache && typeof document.createElement === "function") {
+        const off = document.createElement("canvas");
+        off.width = w; off.height = h;
+        const octx = off.getContext("2d");
+        if (octx) {
+          const bg = octx.createRadialGradient(w * 0.5, h * 0.45, 90, w * 0.5, h * 0.5, w * 0.75);
+          bg.addColorStop(0, PALETTE.charcoalMid); bg.addColorStop(1, PALETTE.charcoalDeep);
+          octx.fillStyle = bg; octx.fillRect(0, 0, w, h);
+          octx.strokeStyle = "rgba(255, 255, 255, 0.035)"; octx.lineWidth = 1;
+          for (let gx = 80; gx < w; gx += 80) { octx.beginPath(); octx.moveTo(gx, 0); octx.lineTo(gx, h); octx.stroke(); }
+          for (let gy = 80; gy < h; gy += 80) { octx.beginPath(); octx.moveTo(0, gy); octx.lineTo(w, gy); octx.stroke(); }
+          octx.strokeStyle = PALETTE.wireCopper; octx.lineWidth = 5;
+          octx.beginPath(); octx.moveTo(40, 120); octx.lineTo(180, 120); octx.lineTo(220, 175);
+          octx.moveTo(w - 40, 120); octx.lineTo(w - 180, 120); octx.lineTo(w - 220, 175); octx.stroke();
+          octx.fillStyle = PALETTE.steelDark; octx.fillRect(0, h - 54, w, 54);
+          octx.strokeStyle = PALETTE.steelLight; octx.lineWidth = 2; octx.strokeRect(20, 20, w - 40, h - 40);
