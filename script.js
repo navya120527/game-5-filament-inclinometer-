@@ -229,3 +229,36 @@
     });
     global.addEventListener("mouseup", function (e) { if (e.button === 0) mouse.isDown = false; });
     global.addEventListener("keydown", function (e) {
+      if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowLeft" || e.code === "ArrowRight") e.preventDefault();
+      if (!keysDown.has(e.code)) keysJustPressed.add(e.code);
+      keysDown.add(e.code);
+    });
+    global.addEventListener("keyup", function (e) { keysDown.delete(e.code); });
+    global.addEventListener("blur", function () { keysDown.clear(); keysJustPressed.clear(); mouse.isDown = false; });
+
+    function handleResize() {
+      const padding = 24;
+      const availW = Math.max(320, global.innerWidth - padding);
+      const availH = Math.max(180, global.innerHeight - padding);
+      const scale = Math.min(availW / CONFIG.LOGICAL_WIDTH, availH / CONFIG.LOGICAL_HEIGHT);
+      const displayW = Math.floor(CONFIG.LOGICAL_WIDTH * scale);
+      const displayH = Math.floor(CONFIG.LOGICAL_HEIGHT * scale);
+      stageContainer.style.width = displayW + "px";
+      stageContainer.style.height = displayH + "px";
+      canvas.style.width = displayW + "px";
+      canvas.style.height = displayH + "px";
+      const dpr = Math.min(global.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(CONFIG.LOGICAL_WIDTH * dpr);
+      canvas.height = Math.floor(CONFIG.LOGICAL_HEIGHT * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function checkButtons(btnList) {
+      for (let i = 0; i < btnList.length; i++) {
+        if (pointInRect(mouse.x, mouse.y, btnList[i])) {
+          gameState.hoveredId = btnList[i].id;
+          if (mouse.justPressed) return btnList[i];
+        }
+      }
+      return null;
+    }
