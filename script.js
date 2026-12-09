@@ -790,3 +790,36 @@
       drawButton(gameState.uiButtons.lvl2Btn, "#423226");
       drawButton(gameState.uiButtons.backMenu);
     }
+
+    function drawInstructions() {
+      const cx = CONFIG.LOGICAL_WIDTH / 2;
+      ctx.fillStyle = PALETTE.panelBg; ctx.fillRect(230, 105, 820, 445);
+      ctx.strokeStyle = PALETTE.amber; ctx.lineWidth = 2; ctx.strokeRect(230, 105, 820, 445);
+      ctx.fillStyle = PALETTE.amber; ctx.font = "bold 30px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("LABORATORY CALIBRATION MANUAL", cx, 155);
+      ctx.fillStyle = PALETTE.text; ctx.font = "16px 'Segoe UI', sans-serif";
+      [
+        "• Balance the tungsten-glow inclinometer plumb-bob to steady loads.",
+        "• Grade steep switchbacks carefully to prevent cargo from tipping.",
+        "• Distribute supply between the Left and Right output chutes.",
+        "• Monitor glass anode temperatures and cool before overheating.",
+        "• Controls: A/D or Left/Right (Balance), W/S (Grade), P (Pause), R (Restart)."
+      ].forEach(function (l, i) { ctx.fillText(l, cx, 225 + i * 48); });
+      drawButton(gameState.uiButtons.backMenu);
+    }
+
+    function drawModal(title, subtitle, btns, accent) {
+      ctx.fillStyle = "rgba(10, 12, 16, 0.72)"; ctx.fillRect(0, 0, CONFIG.LOGICAL_WIDTH, CONFIG.LOGICAL_HEIGHT);
+      ctx.fillStyle = PALETTE.panelBg; ctx.fillRect(390, 200, 500, 330);
+      ctx.strokeStyle = accent || PALETTE.amber; ctx.lineWidth = 2.5; ctx.strokeRect(390, 200, 500, 330);
+      ctx.fillStyle = accent || PALETTE.amber; ctx.font = "bold 30px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(title, CONFIG.LOGICAL_WIDTH / 2, 255);
+      ctx.fillStyle = PALETTE.textMuted; ctx.font = "15px 'Segoe UI', sans-serif";
+      ctx.fillText(subtitle, CONFIG.LOGICAL_WIDTH / 2, 295);
+      btns.forEach(function (b) { drawButton(b); });
+    }
+
+    function render() {
+      drawLabEnvironment();
+      if (gameState.gameStatus === GAME_STATUS.MENU) drawMenu();
+      else if (gameState.gameStatus === GAME_STATUS.LEVEL_SELECT) drawLevelSelect();
