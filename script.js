@@ -130,3 +130,36 @@
     return {
       click: function () { tone(520, 680, 0.06, "sine", 0.1); },
       deliver: function () { tone(440, 880, 0.16, "triangle", 0.16); },
+      cool: function () { tone(720, 360, 0.12, "sine", 0.09); },
+      warn: function () { tone(240, 180, 0.2, "sawtooth", 0.12); },
+      win: function () { tone(523, 784, 0.28, "triangle", 0.18); },
+      lose: function () { tone(180, 65, 0.35, "sawtooth", 0.2); }
+    };
+  })();
+
+  function pointInRect(px, py, rect) {
+    return px >= rect.x && px <= rect.x + rect.width && py >= rect.y && py <= rect.y + rect.height;
+  }
+
+  function startLevel(levelNum) {
+    gameState.phase = 19;
+    gameState.currentLevel = levelNum;
+    gameState.score = 0;
+    gameState.timer = levelNum === 1 ? 90 : 65;
+    gameState.inclinometer.safeAngle = levelNum === 1 ? 12 : 9;
+    gameState.balanceAngle = 0;
+    gameState.angularVelocity = 0;
+    gameState.plumbBobOffset = 0;
+    gameState.stability = 100;
+    gameState.gradeOffset = 0;
+    gameState.laneGrades = [0, 0];
+    gameState.activeLane = 0;
+    gameState.activeChute = "left";
+    gameState.leftThroughput = 0;
+    gameState.rightThroughput = 0;
+    gameState.leftTarget = levelNum === 1 ? 2 : 3;
+    gameState.rightTarget = levelNum === 1 ? 2 : 3;
+    gameState.anodeTemp = 42;
+    gameState.failureReason = "";
+    gameState.collisionFlash = 0;
+    gameState.isPaused = false;
