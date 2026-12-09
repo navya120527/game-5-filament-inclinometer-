@@ -394,3 +394,36 @@
                 life: 0.6
               });
             }
+            if (gameState.currentLevel === 2 && Math.abs(gameState.leftThroughput - gameState.rightThroughput) > 2) {
+              gameState.failureReason = "Chute supply imbalance exceeded +/-2 units!";
+              gameState.gameStatus = GAME_STATUS.LOST;
+              return;
+            }
+            const respawnLane = c.lane;
+            gameState.cargos.splice(i, 1);
+            spawnCargo(respawnLane);
+            delivered = true;
+            break;
+          }
+        }
+        if (delivered) continue;
+
+        if (Math.abs(c.tilt) > 22) {
+          c.tipped = true;
+          gameState.collisionFlash = 1;
+          gameState.failureReason = "Cargo load tipped over due to excessive inclination!";
+          gameState.gameStatus = GAME_STATUS.LOST;
+          return;
+        }
+
+        if (c.y > CONFIG.LOGICAL_HEIGHT - 54) {
+          gameState.collisionFlash = 1;
+          gameState.failureReason = "Cargo load fell off the switchback!";
+          gameState.gameStatus = GAME_STATUS.LOST;
+          return;
+        }
+      }
+    }
+
+    function update(dt) {
+      gameState.elapsedTime += dt;
