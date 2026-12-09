@@ -427,3 +427,36 @@
 
     function update(dt) {
       gameState.elapsedTime += dt;
+      gameState.frameCount += 1;
+      gameState.hoveredId = null;
+
+      if (!gameState.isPaused) {
+        for (let i = 0; i < gameState.ambientSparks.length; i++) {
+          const s = gameState.ambientSparks[i];
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          if (s.y < 60) s.y = CONFIG.LOGICAL_HEIGHT - 70;
+          if (s.x < 40) s.x = CONFIG.LOGICAL_WIDTH - 40;
+          if (s.x > CONFIG.LOGICAL_WIDTH - 40) s.x = 40;
+        }
+      }
+
+      const btns = gameState.uiButtons;
+      switch (gameState.gameStatus) {
+        case GAME_STATUS.MENU: {
+          const hit = checkButtons([btns.startGame, btns.levelSelect, btns.instructions]);
+          if (hit === btns.startGame || keysJustPressed.has("Enter") || keysJustPressed.has("Space")) startLevel(1);
+          else if (hit === btns.levelSelect) gameState.gameStatus = GAME_STATUS.LEVEL_SELECT;
+          else if (hit === btns.instructions) gameState.gameStatus = GAME_STATUS.INSTRUCTIONS;
+          break;
+        }
+        case GAME_STATUS.LEVEL_SELECT: {
+          const hit = checkButtons([btns.lvl1Btn, btns.lvl2Btn, btns.backMenu]);
+          if (hit === btns.lvl1Btn) startLevel(1);
+          else if (hit === btns.lvl2Btn) startLevel(2);
+          else if (hit === btns.backMenu || keysJustPressed.has("Escape")) gameState.gameStatus = GAME_STATUS.MENU;
+          break;
+        }
+        case GAME_STATUS.INSTRUCTIONS: {
+          const hit = checkButtons([btns.backMenu]);
+          if (hit === btns.backMenu || keysJustPressed.has("Escape") || keysJustPressed.has("Enter")) gameState.gameStatus = GAME_STATUS.MENU;
