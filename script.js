@@ -526,3 +526,36 @@
           break;
         }
         case GAME_STATUS.WON: {
+          const btnsList = gameState.currentLevel < 2
+            ? [btns.nextLevel, btns.pauseRestart, btns.pauseMenu]
+            : [btns.pauseRestart, btns.pauseMenu];
+          const hit = checkButtons(btnsList);
+          if (gameState.currentLevel < 2 && (hit === btns.nextLevel || keysJustPressed.has("Enter"))) startLevel(2);
+          else if (hit === btns.pauseRestart || keysJustPressed.has("KeyR")) startLevel(gameState.currentLevel);
+          else if (hit === btns.pauseMenu || keysJustPressed.has("Escape")) gameState.gameStatus = GAME_STATUS.MENU;
+          break;
+        }
+        case GAME_STATUS.LOST: {
+          const hit = checkButtons([btns.pauseRestart, btns.pauseMenu]);
+          if (hit === btns.pauseRestart || keysJustPressed.has("KeyR") || keysJustPressed.has("Enter")) startLevel(gameState.currentLevel);
+          else if (hit === btns.pauseMenu || keysJustPressed.has("Escape")) gameState.gameStatus = GAME_STATUS.MENU;
+          break;
+        }
+      }
+
+      mouse.justPressed = false;
+      keysJustPressed.clear();
+    }
+
+    function drawButton(btn, accent) {
+      const isHover = gameState.hoveredId === btn.id;
+      ctx.fillStyle = isHover ? (accent || "#3b4252") : PALETTE.steelDark;
+      ctx.fillRect(btn.x, btn.y, btn.width, btn.height);
+      ctx.strokeStyle = isHover ? PALETTE.amber : PALETTE.steelLight;
+      ctx.lineWidth = isHover ? 2.5 : 1.5;
+      ctx.strokeRect(btn.x, btn.y, btn.width, btn.height);
+      ctx.fillStyle = PALETTE.text;
+      ctx.font = "bold " + (btn.height > 40 ? 16 : 12) + "px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(btn.label, btn.x + btn.width / 2, btn.y + btn.height / 2);
+    }
