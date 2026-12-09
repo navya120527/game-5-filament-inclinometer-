@@ -460,3 +460,36 @@
         case GAME_STATUS.INSTRUCTIONS: {
           const hit = checkButtons([btns.backMenu]);
           if (hit === btns.backMenu || keysJustPressed.has("Escape") || keysJustPressed.has("Enter")) gameState.gameStatus = GAME_STATUS.MENU;
+          break;
+        }
+        case GAME_STATUS.PLAYING: {
+          const playingBtns = [btns.mute, btns.pause, btns.restart, btns.routeLeft, btns.routeRight, btns.coolAnodes];
+          if (gameState.currentLevel === 2) playingBtns.push(btns.switchLane);
+          const hit = checkButtons(playingBtns);
+          if (hit === btns.mute || keysJustPressed.has("KeyM")) {
+            gameState.muted = !gameState.muted;
+          } else if (hit === btns.switchLane) {
+            gameState.activeLane = gameState.activeLane === 0 ? 1 : 0;
+            AudioFX.click();
+          } else if (hit === btns.pause || keysJustPressed.has("KeyP") || keysJustPressed.has("Escape")) {
+            gameState.isPaused = true; gameState.gameStatus = GAME_STATUS.PAUSED;
+          } else if (hit === btns.restart || keysJustPressed.has("KeyR")) {
+            startLevel(gameState.currentLevel);
+          } else {
+            if (hit === btns.routeLeft || keysJustPressed.has("KeyQ")) { gameState.activeChute = "left"; AudioFX.click(); }
+            if (hit === btns.routeRight || keysJustPressed.has("KeyE")) { gameState.activeChute = "right"; AudioFX.click(); }
+            if (hit === btns.coolAnodes || keysDown.has("KeyF")) { gameState.anodeCoolingActive = true; if (hit === btns.coolAnodes) AudioFX.cool(); }
+            for (let bp = gameState.burstParticles.length - 1; bp >= 0; bp--) {
+              const p = gameState.burstParticles[bp];
+              p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+              if (p.life <= 0) gameState.burstParticles.splice(bp, 1);
+            }
+            gameState.timer = Math.max(0, gameState.timer - dt);
+            updateBalancing(dt);
+            updateSwitchbackGrading(dt);
+            updateCargoPhysics(dt);
+            if (gameState.gameStatus === GAME_STATUS.PLAYING) updateAnodeThermal(dt);
+            if (gameState.gameStatus === GAME_STATUS.PLAYING) {
+              if (gameState.tutorialMessages.length > 1) {
+                gameState.tutorialTimer += dt;
+                if (gameState.tutorialTimer >= 5) {
