@@ -592,3 +592,36 @@
           octx.moveTo(w - 40, 120); octx.lineTo(w - 180, 120); octx.lineTo(w - 220, 175); octx.stroke();
           octx.fillStyle = PALETTE.steelDark; octx.fillRect(0, h - 54, w, 54);
           octx.strokeStyle = PALETTE.steelLight; octx.lineWidth = 2; octx.strokeRect(20, 20, w - 40, h - 40);
+          drawLabEnvironment.cache = off;
+        }
+      }
+      if (drawLabEnvironment.cache) {
+        ctx.drawImage(drawLabEnvironment.cache, 0, 0, w, h);
+      } else {
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 90, w * 0.5, h * 0.5, w * 0.75);
+        bg.addColorStop(0, PALETTE.charcoalMid); bg.addColorStop(1, PALETTE.charcoalDeep);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+      }
+      drawVacuumTube(90, 150, 44, 150, 0.0); drawVacuumTube(155, 165, 38, 135, 1.4);
+      drawVacuumTube(w - 134, 150, 44, 150, 0.7); drawVacuumTube(w - 193, 165, 38, 135, 2.1);
+      for (let i = 0; i < gameState.ambientSparks.length; i++) {
+        const s = gameState.ambientSparks[i];
+        ctx.fillStyle = "rgba(255, 168, 76, " + s.alpha + ")";
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawChutes() {
+      gameState.chutes.forEach(function (ch) {
+        const isTarget = gameState.activeChute === ch.id;
+        const val = ch.id === "left" ? gameState.leftThroughput : gameState.rightThroughput;
+        const tgt = ch.id === "left" ? gameState.leftTarget : gameState.rightTarget;
+        ctx.fillStyle = isTarget ? "rgba(77, 208, 225, 0.16)" : "rgba(36, 41, 51, 0.75)";
+        ctx.fillRect(ch.x, ch.y, ch.width, ch.height);
+        ctx.strokeStyle = val >= tgt ? PALETTE.green : isTarget ? PALETTE.cyan : PALETTE.steelLight;
+        ctx.lineWidth = isTarget ? 2.5 : 1.5;
+        ctx.strokeRect(ch.x, ch.y, ch.width, ch.height);
+
+        ctx.fillStyle = PALETTE.text;
+        ctx.font = "bold 12px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
