@@ -361,3 +361,36 @@
           const p = gameState.platforms[pIdx];
           if (p.lane !== c.lane) continue;
           if (c.x + c.width > p.x && c.x < p.x + p.width) {
+            const relX = (c.x + c.width / 2 - (p.x + p.width / 2)) / (p.width / 2);
+            const surfaceY = p.y + relX * Math.tan((p.slope * Math.PI) / 180) * (p.width / 2);
+            if (prevBottom <= surfaceY + 18 && c.y + c.height + c.vy * dt >= surfaceY && c.vy >= 0) {
+              c.y = surfaceY - c.height;
+              c.vy = 0;
+              c.grounded = true;
+              const effectiveSlope = p.slope + gameState.balanceAngle * 0.35;
+              c.vx += Math.sin((effectiveSlope * Math.PI) / 180) * 165 * dt;
+              c.vx *= Math.pow(0.55, dt);
+              c.tilt = effectiveSlope;
+              break;
+            }
+          }
+        }
+
+        c.x += c.vx * dt;
+        if (!c.grounded) c.y += c.vy * dt;
+
+        // Check chute delivery
+        let delivered = false;
+        for (let chIdx = 0; chIdx < gameState.chutes.length; chIdx++) {
+          const ch = gameState.chutes[chIdx];
+          if (c.x + c.width > ch.x && c.x < ch.x + ch.width && c.y + c.height > ch.y && c.y < ch.y + ch.height) {
+            if (ch.id === "left") gameState.leftThroughput += 1;
+            else gameState.rightThroughput += 1;
+            AudioFX.deliver();
+            for (let b = 0; b < 10; b++) {
+              gameState.burstParticles.push({
+                x: ch.x + ch.width / 2, y: ch.y + 20,
+                vx: (Math.random() - 0.5) * 140, vy: -40 - Math.random() * 90,
+                life: 0.6
+              });
+            }
