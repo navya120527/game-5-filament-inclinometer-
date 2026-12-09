@@ -262,3 +262,36 @@
       }
       return null;
     }
+
+    function updateBalancing(dt) {
+      const inc = gameState.inclinometer;
+      let moveDir = 0;
+      if (keysDown.has("KeyA") || keysDown.has("ArrowLeft")) moveDir -= 1;
+      if (keysDown.has("KeyD") || keysDown.has("ArrowRight")) moveDir += 1;
+
+      if (moveDir !== 0) {
+        gameState.plumbBobOffset += moveDir * 1.35 * dt;
+      } else if (mouse.isDown && mouse.y >= inc.cy - 90 && mouse.y <= inc.cy + 90) {
+        const targetOffset = (mouse.x - inc.cx) / inc.beamHalfLen;
+        gameState.plumbBobOffset += (targetOffset - gameState.plumbBobOffset) * Math.min(1, dt * 10);
+      }
+      gameState.plumbBobOffset = Math.max(-1, Math.min(1, gameState.plumbBobOffset));
+
+      const ambientDisturbance = Math.sin(gameState.elapsedTime * 1.4) * 3.5;
+      const torque = gameState.plumbBobOffset * 48 + ambientDisturbance - gameState.balanceAngle * 1.35;
+      gameState.angularVelocity += torque * dt;
+      gameState.angularVelocity *= Math.pow(0.22, dt);
+      gameState.balanceAngle += gameState.angularVelocity * dt;
+      gameState.balanceAngle = Math.max(-inc.maxAngle, Math.min(inc.maxAngle, gameState.balanceAngle));
+
+      const absAngle = Math.abs(gameState.balanceAngle);
+      if (absAngle <= inc.safeAngle) {
+        gameState.stability = Math.min(100, gameState.stability + 20 * dt);
+      } else {
+        const excess = (absAngle - inc.safeAngle) / (inc.maxAngle - inc.safeAngle);
+        gameState.stability = Math.max(0, gameState.stability - (18 + excess * 35) * dt);
+      }
+    }
+
+    function updateSwitchbackGrading(dt) {
+      let gradeDir = 0;
