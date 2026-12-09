@@ -823,3 +823,36 @@
       drawLabEnvironment();
       if (gameState.gameStatus === GAME_STATUS.MENU) drawMenu();
       else if (gameState.gameStatus === GAME_STATUS.LEVEL_SELECT) drawLevelSelect();
+      else if (gameState.gameStatus === GAME_STATUS.INSTRUCTIONS) drawInstructions();
+      else {
+        drawChutes();
+        drawPlatformsAndCargos();
+        drawInclinometer();
+        drawHud();
+        if (gameState.gameStatus === GAME_STATUS.PAUSED) {
+          drawModal("SIMULATION PAUSED", "Timer: " + gameState.timer.toFixed(1) + "s", [gameState.uiButtons.resume, gameState.uiButtons.pauseRestart, gameState.uiButtons.pauseMenu], PALETTE.amber);
+        } else if (gameState.gameStatus === GAME_STATUS.WON) {
+          const btnsWon = gameState.currentLevel < 2
+            ? [gameState.uiButtons.nextLevel, gameState.uiButtons.pauseRestart, gameState.uiButtons.pauseMenu]
+            : [gameState.uiButtons.pauseRestart, gameState.uiButtons.pauseMenu];
+          const winTitle = gameState.currentLevel === 2 ? "ALL LABORATORIES CALIBRATED!" : "CALIBRATION COMPLETE!";
+          drawModal(winTitle, "Level " + gameState.currentLevel + " Score: " + (gameState.score || 0) + "  |  Chutes: " + gameState.leftThroughput + "/" + gameState.rightThroughput, btnsWon, PALETTE.green);
+        } else if (gameState.gameStatus === GAME_STATUS.LOST) {
+          drawModal("CALIBRATION FAILED", gameState.failureReason, [gameState.uiButtons.pauseRestart, gameState.uiButtons.pauseMenu], PALETTE.danger);
+        }
+      }
+    }
+
+    let lastTimestamp = 0;
+    function frameLoop(timestamp) {
+      if (lastTimestamp === 0) lastTimestamp = timestamp;
+      const rawDt = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+      const dt = Math.min(Math.max(rawDt, 0), CONFIG.MAX_DT);
+      update(dt);
+      render();
+      global.requestAnimationFrame(frameLoop);
+    }
+
+    global.addEventListener("resize", handleResize);
+    handleResize();
