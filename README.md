@@ -19,3 +19,6 @@ A futuristic vacuum-tube laboratory 2D physics & logic puzzle where players bala
 - CSS3
 - Vanilla JavaScript
 - Web Audio API
+
+## Running Locally
+Open `index.html` in any modern desktop browser.
